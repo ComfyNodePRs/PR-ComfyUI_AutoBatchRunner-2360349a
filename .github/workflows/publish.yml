@@ -1,27 +1,28 @@
-
 name: Publish to Comfy registry
-
 on:
-  workflow_dispatch:  # 手動実行も可能
+  workflow_dispatch:
   push:
     branches:
       - main
       - master
     paths:
-      - "pyproject.toml"  # このファイル変更時のみ実行
+      - "pyproject.toml"
+
+permissions:
+  issues: write
 
 jobs:
   publish-node:
-    name: Publish Custom Node to Comfy Registry
+    name: Publish Custom Node to registry
     runs-on: ubuntu-latest
-
-    if: github.event.repository.fork == false  # フォークでは実行しない
-
+    if: ${{ github.repository_owner == 'Boba-svg' }}
     steps:
-      - name: Check out repository
+      - name: Check out code
         uses: actions/checkout@v4
-
-      - name: Publish node to Comfy Registry
-        uses: Comfy-Org/publish-node-action@main
         with:
+          submodules: true
+      - name: Publish Custom Node
+        uses: Comfy-Org/publish-node-action@v1
+        with:
+          ## Add your own personal access token to your Github Repository secrets and reference it here.
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
